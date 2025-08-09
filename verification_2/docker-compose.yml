@@ -1,0 +1,28 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./certs:/mosquitto/config/certs
+    ports:
+      - "1883:1883"
+    networks:
+      - mqtt-network
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx-sni
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./certs:/etc/nginx/ssl
+    ports:
+      - "8883:8883"
+    depends_on:
+      - mosquitto
+    networks:
+      - mqtt-network
+
+networks:
+  mqtt-network:
+    driver: bridge
